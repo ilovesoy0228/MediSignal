@@ -11,7 +11,8 @@ MediSignal is a **medication safety assistant** for patients and doctors.
 - **Patients** scan or manually enter their prescriptions to get plain-language explanations of what each drug does, how to take it, and whether any combinations are risky.
 - **Doctors** look up a patient by ID to review their full medication profile and flagged interactions at a glance.
 
-The app combines **Google Vision OCR** to read handwritten or printed prescriptions, **Gemini 2.0 Flash** to structure the raw text into clean medication records, and a local **drug interaction rules engine** to classify risk as 🔴 Dangerous / 🟡 Caution / 🟢 Safe.
+The app combines **Google Vision OCR** to read handwritten or printed prescriptions, **Gemini 2.0 Flash** to structure the raw text into clean medication records, and a local **drug interaction rules engine** to classify risk as 
+🔴 Dangerous / 🟡 Caution / 🟢 Safe.
 
 ---
 
