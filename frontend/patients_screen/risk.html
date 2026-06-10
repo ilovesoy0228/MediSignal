@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediSignal — Risk Check</title>
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/patient.css">
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="spinner" style="margin-bottom:20px"></div>
+    <div class="loading-title">Checking your meds…</div>
+    <div class="loading-sub">Usually takes 5–15 seconds</div>
+    <div class="loading-steps">
+      <div class="loading-step" id="ls-1"><span>🔍</span> Looking up medications</div>
+      <div class="loading-step" id="ls-2"><span>🔗</span> Checking interactions</div>
+      <div class="loading-step" id="ls-3"><span>🤖</span> Writing plain explanations</div>
+      <div class="loading-step" id="ls-4"><span>📊</span> Building your report</div>
+    </div>
+  </div>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a href="../index.html" class="brand">
+          <span class="brand-icon">🚦</span>
+          <div><div class="brand-name">MediSignal</div><div class="brand-tag">Know before you take</div></div>
+        </a>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-item" data-page="home.html"    href="./home.html"><span class="nav-icon">🏠</span><span>Home</span></a>
+        <a class="nav-item" data-page="risk.html"    href="./risk.html"><span class="nav-icon">🚦</span><span>Risk Check</span><span class="nav-badge" id="alert-badge" style="display:none">!</span></a>
+        <a class="nav-item" data-page="add.html"     href="./add.html"><span class="nav-icon">💊</span><span>Add Meds</span></a>
+        <a class="nav-item" data-page="profile.html" href="./profile.html"><span class="nav-icon">👤</span><span>Profile</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="patient-id-card">
+          <span class="pid-icon">🪪</span>
+          <div class="pid-meta">
+            <div class="pid-label">Patient ID</div>
+            <button class="pid-number" id="sidebar-pid" onclick="togglePid()">••••••</button>
+          </div>
+          <button class="pid-toggle" id="pid-toggle-btn" onclick="togglePid()">👁</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="app-header">
+        <div class="header-left">
+          <div class="page-title" id="page-title">🚦 Risk Check</div>
+        </div>
+        <div class="header-right">
+          <button class="btn btn-outline btn-sm" onclick="exportPDF()">📄 Export PDF</button>
+          <div class="user-chip">
+            <div class="user-avatar" id="user-avatar">?</div>
+            <div>
+              <div class="user-name" id="user-name">—</div>
+              <div class="user-sub" id="user-sub">—</div>
+            </div>
+          </div>
+          <a href="../index.html" class="btn btn-ghost btn-sm">Switch</a>
+        </div>
+      </header>
+
+      <main class="app-main">
+
+        <div id="risk-banner-wrap"></div>
+
+        <div class="reanalyze-bar">
+          <p id="risk-last-checked">Analysis not run yet</p>
+          <button class="btn btn-outline btn-sm" onclick="rerunAnalysis()">🔄 Re-analyze</button>
+        </div>
+
+        <div class="risk-columns">
+          <div>
+            <div class="risk-column-header risk-col-danger">
+              <div class="risk-column-dot"></div>🔴 High Risk
+            </div>
+            <div id="risk-high"></div>
+          </div>
+          <div>
+            <div class="risk-column-header risk-col-caution">
+              <div class="risk-column-dot"></div>🟡 Caution
+            </div>
+            <div id="risk-caution"></div>
+          </div>
+          <div>
+            <div class="risk-column-header risk-col-safe">
+              <div class="risk-column-dot"></div>🟢 Safe
+            </div>
+            <div id="risk-safe"></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/db.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/patient-shared.js"></script>
+  <script src="../js/patient-risk.js"></script>
+</body>
+</html>

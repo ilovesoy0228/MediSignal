@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediSignal — Know before you take</title>
+  <link rel="stylesheet" href="css/global.css">
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+
+    .landing-wrap {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .landing-hero { text-align: center; padding: 16px 0 8px; }
+
+    .landing-tl {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      background: #1C1C1E;
+      padding: 10px 16px;
+      border-radius: 16px;
+      border: 3px solid #111;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      margin: 0 auto 20px;
+      width: fit-content;
+    }
+
+    .landing-tl-light { width: 18px; height: 18px; border-radius: 50%; }
+
+    .landing-brand { font-size: 42px; font-weight: 900; color: var(--gray-900); letter-spacing: -1px; margin-bottom: 8px; }
+    .landing-tagline { font-size: 16px; color: var(--gray-500); font-weight: 700; }
+
+    .mode-selector { display: flex; gap: 20px; width: 100%; max-width: 760px; }
+
+    .mode-card {
+      flex: 1;
+      background: #fff;
+      border-radius: var(--r-xl);
+      border: 2px solid var(--gray-200);
+      padding: 32px 28px;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+      text-align: left;
+      box-shadow: var(--shadow);
+    }
+    .mode-card:hover { border-color: var(--blue); box-shadow: 0 8px 32px rgba(74,144,217,0.15); transform: translateY(-2px); }
+    .mode-card.active { border-color: var(--blue); background: linear-gradient(135deg, #fff, #F0F7FF); }
+    .mode-card.active-doctor { border-color: var(--purple); background: linear-gradient(135deg, #fff, #F8F0FF); }
+
+    .mode-icon { font-size: 36px; margin-bottom: 12px; display: block; }
+    .mode-title { font-size: 20px; font-weight: 900; color: var(--gray-900); margin-bottom: 5px; }
+    .mode-desc { font-size: 13px; color: var(--gray-500); font-weight: 700; line-height: 1.5; margin-bottom: 20px; }
+
+    .mode-form { display: none; }
+    .mode-form.show { display: block; animation: fadeIn 0.2s ease; }
+
+    .age-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .age-chip {
+      padding: 6px 16px; border-radius: var(--r-full);
+      font-family: var(--font); font-size: 13px; font-weight: 800;
+      cursor: pointer; border: 1.5px solid var(--gray-200);
+      background: var(--gray-100); color: var(--gray-500);
+      transition: all 0.15s ease;
+    }
+    .age-chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    .disclaimer { font-size: 12px; color: var(--gray-400); font-weight: 600; text-align: center; max-width: 500px; line-height: 1.6; }
+
+    @media (max-width: 640px) {
+      .mode-selector { flex-direction: column; }
+      .landing-brand { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="landing-wrap">
+
+    <div class="landing-hero">
+      <div class="landing-tl">
+        <div class="landing-tl-light" id="tl-r" style="background:#FF3B2F;box-shadow:0 0 10px 3px #FF3B2F,0 0 20px 6px rgba(255,59,47,0.4)"></div>
+        <div class="landing-tl-light" id="tl-y" style="background:#2A1E00"></div>
+        <div class="landing-tl-light" id="tl-g" style="background:#081A0A"></div>
+      </div>
+      <div class="landing-brand">MediSignal</div>
+      <div class="landing-tagline">Know before you take 💊</div>
+    </div>
+
+    <div class="mode-selector">
+
+      <!-- Patient -->
+      <div class="mode-card active" id="card-patient" onclick="selectMode('patient')">
+        <span class="mode-icon">🧑</span>
+        <div class="mode-title">I'm a Patient</div>
+        <div class="mode-desc">Set up your medication profile, upload prescriptions, and check for drug interactions.</div>
+        <div class="mode-form show" id="form-patient">
+          <div class="form-group">
+            <label class="label">Your name</label>
+            <input class="input" id="ob-name" type="text" placeholder="e.g. Sarah Johnson" autofocus>
+          </div>
+          <div class="form-group">
+            <label class="label">Age range</label>
+            <div class="age-chips">
+              <button class="age-chip" data-age="teen" onclick="selectAge(this)">12–17</button>
+              <button class="age-chip active" data-age="adult" onclick="selectAge(this)">18–64</button>
+              <button class="age-chip" data-age="senior" onclick="selectAge(this)">65+</button>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="createProfile()" style="margin-top:4px">Get started →</button>
+        </div>
+      </div>
+
+      <!-- Doctor -->
+      <div class="mode-card" id="card-doctor" onclick="selectMode('doctor')">
+        <span class="mode-icon">👨‍⚕️</span>
+        <div class="mode-title">I'm a Doctor</div>
+        <div class="mode-desc">Look up a patient's medication record using their 6-digit Patient ID. Read-only access.</div>
+        <div class="mode-form" id="form-doctor">
+          <div class="form-group">
+            <label class="label">Patient ID</label>
+            <input class="input" id="doc-pid" type="text" placeholder="000000" maxlength="6"
+              style="text-align:center;font-size:22px;font-weight:900;letter-spacing:6px;">
+          </div>
+          <div class="alert-error" id="doc-err">No patient found with that ID. Double-check and try again.</div>
+          <button class="btn btn-purple btn-full" onclick="doctorLogin()">🔍 Look up patient →</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="disclaimer">
+      ⚕️ MediSignal is a demo tool and is <strong>not a substitute for professional medical advice</strong>.<br>
+      Always consult a licensed pharmacist or physician before making decisions about medications.
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/db.js"></script>
+  <script>
+    let selAge = 'adult';
+
+    setTimeout(() => {
+      $('tl-r').style.background = '#2A0A08';
+      $('tl-r').style.boxShadow = 'none';
+      $('tl-g').style.background = '#00E64D';
+      $('tl-g').style.boxShadow = '0 0 14px 5px #00E64D, 0 0 28px 10px rgba(0,230,77,0.5)';
+    }, 900);
+
+    function selectMode(mode) {
+      $('card-patient').classList.toggle('active', mode === 'patient');
+      $('card-patient').classList.remove('active-doctor');
+      $('card-doctor').classList.toggle('active-doctor', mode === 'doctor');
+      $('card-doctor').classList.remove('active');
+      $('form-patient').classList.toggle('show', mode === 'patient');
+      $('form-doctor').classList.toggle('show', mode === 'doctor');
+      if (mode === 'doctor') $('doc-pid').focus();
+      else $('ob-name').focus();
+    }
+
+    function selectAge(el) {
+      document.querySelectorAll('.age-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      selAge = el.dataset.age;
+    }
+
+    function createProfile() {
+      const name = $('ob-name').value.trim();
+      if (!name) { toast('Please enter your name!'); $('ob-name').focus(); return; }
+      const existing = PatientDB.get();
+      if (existing) { existing.name = name; existing.age = selAge; PatientDB.set(existing); }
+      else { PatientDB.set({ name, age: selAge, id: genID(), createdAt: new Date().toISOString() }); }
+      window.location.href = 'patients_screen/home.html';
+    }
+
+    function doctorLogin() {
+      const pid = $('doc-pid').value.trim();
+      $('doc-err').classList.remove('show');
+      if (!pid) { toast('Enter a patient ID!'); return; }
+      const data = doctorLookup(pid);
+      if (!data) { $('doc-err').classList.add('show'); return; }
+      sessionStorage.setItem('doc_data', JSON.stringify(data));
+      window.location.href = 'doctors_screen/index.html';
+    }
+
+    const existing = PatientDB.get();
+    if (existing) {
+      $('ob-name').value = existing.name;
+      document.querySelectorAll('.age-chip').forEach(c => c.classList.toggle('active', c.dataset.age === existing.age));
+      selAge = existing.age || 'adult';
+    }
+
+    $('ob-name').addEventListener('keydown', e => { if (e.key === 'Enter') createProfile(); });
+    $('doc-pid').addEventListener('keydown', e => { if (e.key === 'Enter') doctorLogin(); });
+  </script>
+</body>
+</html>

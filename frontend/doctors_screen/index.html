@@ -1,13 +1,193 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MediSignal</title>
-    <link rel="stylesheet" href="../css/global.css">
-    <link rel="stylesheet" href="../css/doctor.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediSignal — Doctor Portal</title>
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/doctor.css">
 </head>
 <body>
-    
+  <div class="toast" id="toast"></div>
+
+  <!-- ── DOCTOR LOGIN (shown if no session data) ── -->
+  <div class="doc-login-screen" id="doc-login">
+    <div class="doc-login-card">
+      <div class="doc-login-brand">
+        <span class="brand-icon">🚦</span>
+        <h1>MediSignal</h1>
+        <p>Doctor Portal — Patient Lookup</p>
+      </div>
+      <div class="form-group">
+        <label class="label">Patient ID</label>
+        <input class="input" id="doc-pid" type="text" placeholder="000000" maxlength="6" autofocus>
+      </div>
+      <div class="alert-error" id="doc-err">No patient found with that ID. Double-check and try again.</div>
+      <button class="btn btn-purple btn-full btn-lg" onclick="doctorLookupAndRender()" style="margin-bottom:12px">
+        🔍 Look up patient
+      </button>
+      <a href="../index.html" class="btn btn-ghost btn-full">← Back to home</a>
+    </div>
+  </div>
+
+  <!-- ── DOCTOR DASHBOARD (shown after successful lookup) ── -->
+  <div class="app-layout" id="doc-dashboard" style="display:none">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a href="../index.html" class="brand">
+          <span class="brand-icon">🚦</span>
+          <div>
+            <div class="brand-name">MediSignal</div>
+            <div class="brand-tag">Doctor Portal</div>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-section="overview" onclick="docNavTo('overview')">
+          <span class="nav-icon">📋</span>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-section="medications" onclick="docNavTo('medications')">
+          <span class="nav-icon">💊</span>
+          <span>Medications</span>
+        </button>
+        <button class="nav-item" data-section="interactions" onclick="docNavTo('interactions')">
+          <span class="nav-icon">🚦</span>
+          <span>Interactions</span>
+        </button>
+        <button class="nav-item" data-section="history" onclick="docNavTo('history')">
+          <span class="nav-icon">📅</span>
+          <span>Rx History</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-full btn-sm" onclick="exitDoctor()">← New lookup</button>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="header-left">
+          <div class="page-title" id="doc-page-title">Patient Overview</div>
+        </div>
+        <div class="header-right">
+          <span class="badge" style="padding:6px 14px;font-size:12px" id="doc-readonly-badge">🔒 Read-only</span>
+          <div class="user-chip">
+            <div class="user-avatar" id="doc-patient-avatar" style="background:linear-gradient(135deg,var(--purple),var(--purple-dark))">?</div>
+            <div>
+              <div class="user-name" id="doc-patient-name">—</div>
+              <div class="user-sub" id="doc-patient-id">—</div>
+            </div>
+          </div>
+          <a href="../index.html" class="btn btn-ghost btn-sm">Exit</a>
+        </div>
+      </header>
+
+      <main class="app-main">
+
+        <!-- ══ OVERVIEW SECTION ══ -->
+        <section id="doc-section-overview" class="app-section active">
+
+          <!-- Patient hero -->
+          <div class="doc-patient-hero">
+            <div class="doc-patient-avatar" id="doc-hero-avatar">?</div>
+            <div class="doc-patient-meta">
+              <div class="doc-patient-name" id="doc-hero-name">—</div>
+              <div class="doc-patient-id" id="doc-hero-id">ID: —</div>
+              <span class="doc-readonly-tag">🔒 Read-only patient view</span>
+            </div>
+            <div id="doc-risk-badge-hero" style="margin-left:auto"></div>
+          </div>
+
+          <!-- Stats -->
+          <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+            <div class="stat-card">
+              <div class="stat-number" id="doc-stat-meds">0</div>
+              <div class="stat-label">💊 Active meds</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number" id="doc-stat-rx">0</div>
+              <div class="stat-label">📋 Prescriptions</div>
+            </div>
+            <div class="stat-card" id="doc-stat-alert-card">
+              <div class="stat-number" id="doc-stat-alerts">0</div>
+              <div class="stat-label">⚠️ Alerts</div>
+            </div>
+          </div>
+
+          <!-- Risk banner -->
+          <div id="doc-risk-banner"></div>
+
+          <!-- Patient profile table -->
+          <div class="section-header">
+            <h3>Patient Profile</h3>
+          </div>
+          <div class="card" style="margin-bottom:16px">
+            <table class="patient-info-table">
+              <tr>
+                <td>Age range</td>
+                <td id="doc-p-age">—</td>
+              </tr>
+              <tr>
+                <td>Allergies</td>
+                <td id="doc-p-allergies">—</td>
+              </tr>
+              <tr>
+                <td>Conditions</td>
+                <td id="doc-p-conditions">—</td>
+              </tr>
+              <tr>
+                <td>Lifestyle</td>
+                <td id="doc-p-lifestyle">—</td>
+              </tr>
+            </table>
+          </div>
+
+        </section>
+
+        <!-- ══ MEDICATIONS SECTION ══ -->
+        <section id="doc-section-medications" class="app-section">
+          <div id="doc-meds-list">
+            <div class="empty-state">
+              <span class="empty-icon">💊</span>
+              <p>No medications on file</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══ INTERACTIONS SECTION ══ -->
+        <section id="doc-section-interactions" class="app-section">
+          <div id="doc-risk-banner-2"></div>
+          <div id="doc-int-list">
+            <div class="empty-state">
+              <span class="empty-icon">🚦</span>
+              <p>No interactions detected</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ══ HISTORY SECTION ══ -->
+        <section id="doc-section-history" class="app-section">
+          <div id="doc-rx-list">
+            <div class="empty-state">
+              <span class="empty-icon">📅</span>
+              <p>No prescription history</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/db.js"></script>
+  <script src="../js/doctor.js"></script>
 </body>
 </html>

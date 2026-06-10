@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediSignal — Profile</title>
+  <link rel="stylesheet" href="../css/global.css">
+  <link rel="stylesheet" href="../css/patient.css">
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <a href="../index.html" class="brand">
+          <span class="brand-icon">🚦</span>
+          <div><div class="brand-name">MediSignal</div><div class="brand-tag">Know before you take</div></div>
+        </a>
+      </div>
+      <nav class="sidebar-nav">
+        <a class="nav-item" data-page="home.html"    href="./home.html"><span class="nav-icon">🏠</span><span>Home</span></a>
+        <a class="nav-item" data-page="risk.html"    href="./risk.html"><span class="nav-icon">🚦</span><span>Risk Check</span><span class="nav-badge" id="alert-badge" style="display:none">!</span></a>
+        <a class="nav-item" data-page="add.html"     href="./add.html"><span class="nav-icon">💊</span><span>Add Meds</span></a>
+        <a class="nav-item" data-page="profile.html" href="./profile.html"><span class="nav-icon">👤</span><span>Profile</span></a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="patient-id-card">
+          <span class="pid-icon">🪪</span>
+          <div class="pid-meta">
+            <div class="pid-label">Patient ID</div>
+            <button class="pid-number" id="sidebar-pid" onclick="togglePid()">••••••</button>
+          </div>
+          <button class="pid-toggle" id="pid-toggle-btn" onclick="togglePid()">👁</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="app-header">
+        <div class="header-left">
+          <div class="page-title" id="page-title">👤 Profile</div>
+        </div>
+        <div class="header-right">
+          <button class="btn btn-outline btn-sm" onclick="exportPDF()">📄 Export PDF</button>
+          <div class="user-chip">
+            <div class="user-avatar" id="user-avatar">?</div>
+            <div>
+              <div class="user-name" id="user-name">—</div>
+              <div class="user-sub" id="user-sub">—</div>
+            </div>
+          </div>
+          <a href="../index.html" class="btn btn-ghost btn-sm">Switch</a>
+        </div>
+      </header>
+
+      <main class="app-main">
+
+        <!-- Profile card -->
+        <div class="profile-card card">
+          <div class="profile-avatar" id="profile-avatar">?</div>
+          <div class="profile-info">
+            <div class="profile-name-row">
+              <input class="profile-name-input" id="profile-name" value="—" readonly>
+              <button class="btn btn-ghost btn-sm" id="name-edit-btn" onclick="toggleNameEdit()">Edit</button>
+            </div>
+            <div class="profile-meta">
+              <span class="profile-age-badge" id="profile-age">—</span>
+              <span class="profile-id-badge">
+                <span class="pid-id-label">ID</span>
+                <button class="pid-id-value" id="profile-pid" onclick="togglePid()">••••••</button>
+                <button class="pid-id-toggle" id="profile-pid-toggle" onclick="togglePid()">👁</button>
+              </span>
+              <button class="btn btn-ghost btn-sm" onclick="copyID()">📋 Copy ID</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-columns">
+
+          <!-- Left: Health -->
+          <div>
+            <div class="card health-card">
+              <div class="health-card-header">
+                <h3>🤧 Allergies</h3>
+                <button class="btn btn-ghost btn-sm" id="allergy-edit-btn" onclick="toggleEdit('allergy')">Edit</button>
+              </div>
+              <div class="chips-row" id="allergy-chips"><span class="empty-chips">None added</span></div>
+              <div id="allergy-edit-row" style="display:none">
+                <div class="edit-row">
+                  <input class="input" id="allergy-input" placeholder="e.g. Penicillin">
+                  <button class="btn btn-primary btn-sm" onclick="addItem('allergy')">Add</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card health-card">
+              <div class="health-card-header">
+                <h3>🏥 Conditions</h3>
+                <button class="btn btn-ghost btn-sm" id="cond-edit-btn" onclick="toggleEdit('cond')">Edit</button>
+              </div>
+              <div class="chips-row" id="cond-chips"><span class="empty-chips">None added</span></div>
+              <div id="cond-edit-row" style="display:none">
+                <div class="edit-row">
+                  <input class="input" id="cond-input" placeholder="e.g. Diabetes">
+                  <button class="btn btn-primary btn-sm" onclick="addItem('cond')">Add</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card health-card">
+              <div class="health-card-header">
+                <h3>🌿 Lifestyle</h3>
+                <button class="btn btn-ghost btn-sm" id="life-edit-btn" onclick="toggleEdit('life')">Edit</button>
+              </div>
+              <div class="chips-row" id="life-chips"><span class="empty-chips">None selected</span></div>
+              <div id="life-edit-row" style="display:none">
+                <div class="lifestyle-options">
+                  <button class="lifestyle-btn" data-lk="sleep"    onclick="toggleLife(this)">😴 Sleep deprived</button>
+                  <button class="lifestyle-btn" data-lk="caffeine" onclick="toggleLife(this)">☕ Caffeine</button>
+                  <button class="lifestyle-btn" data-lk="alcohol"  onclick="toggleLife(this)">🍺 Alcohol</button>
+                  <button class="lifestyle-btn" data-lk="pregnant" onclick="toggleLife(this)">🤰 Pregnant</button>
+                  <button class="lifestyle-btn" data-lk="elderly"  onclick="toggleLife(this)">👴 Age 65+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Rx History -->
+          <div>
+            <div class="section-header">
+              <h3>📋 Prescription History</h3>
+            </div>
+            <div id="rx-history">
+              <div class="empty-state">
+                <span class="empty-icon">📋</span>
+                <p>No prescriptions yet</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/db.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/patient-shared.js"></script>
+  <script src="../js/patient-profile.js"></script>
+</body>
+</html>
