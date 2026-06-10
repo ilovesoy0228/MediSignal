@@ -1,2 +1,5 @@
 .env
-.DS_Storeg
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
